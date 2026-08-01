@@ -2,8 +2,8 @@ import addonHandler
 import os
 import api
 import speech
+from speech.sayAll import SayAllHandler
 import globalPluginHandler
-from . import worldVoicePatch
 
 from config import conf
 from logHandler import log
@@ -26,7 +26,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		self.patchChineseFileName()
-		worldVoicePatch.init()
 		conf.spec['gameMode'] = {
 			"switch" : "boolean( default=False)",
 		}
@@ -74,34 +73,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	
 	def decideCancelSpeech(self, gesture):
 		self.gesture = gesture
-		if not self.switch:
-			return True
-		scriptName = self._getGestureScriptName(gesture)
-		if scriptName:
-			# Scripted gestures (e.g. NVDA commands such as say all) should not trigger
-			# Game Mode's deferred cancel logic, otherwise core features like say all can
-			# break when we clear NVDA's speech queue just as the script starts speaking.
-			self.keyboardIsPressed = False
-			return True
-		if gesture.vkCode not in (VK_CONTROL, VK_LCONTROL, VK_RCONTROL):
+		shouldCancelSpeech = (
+			not self.switch
+			or gesture.isModifier
+			or SayAllHandler.isRunning()
+		)
+		if not shouldCancelSpeech:
 			self.keyboardIsPressed = True
-			if hasattr(gesture, 'speechEffectWhenExecuted'):
-				gesture.speechEffectWhenExecuted = None
+			gesture.speechEffectWhenExecuted = None
+		
 		return True
-
-	def _getGestureScriptName(self, gesture):
-		for attr in ('script', 'mainThreadScriptCall'):
-			script = getattr(gesture, attr, None)
-			if not script:
-				continue
-			func = getattr(script, '__func__', script)
-			name = getattr(func, '__name__', None)
-			if name:
-				return name
-		return None
 	
 	def pre_speech(self, speechSequence, *args, **kwargs):
-		if self.switch and self.keyboardIsPressed:
+		if self.switch and self.keyboardIsPressed and not SayAllHandler.isRunning():
 			oldCancelSpeech()
 			self.keyboardIsPressed = False
 			
