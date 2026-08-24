@@ -5,7 +5,6 @@ import speech
 from speech.sayAll import SayAllHandler
 import globalPluginHandler
 
-from config import conf
 from logHandler import log
 from inputCore import decide_executeGesture
 from buildVersion import version
@@ -26,10 +25,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
 		self.patchChineseFileName()
-		conf.spec['gameMode'] = {
-			"switch" : "boolean( default=False)",
-		}
-		self.switch = bool(conf['gameMode']['switch'])
+		self.switch = False
 		self.gesture = None
 		self.keyboardIsPressed = False
 		decide_executeGesture.register(self.decideCancelSpeech)
@@ -53,7 +49,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		
 	
 	def terminate(self):
-		conf['gameMode']['switch'] = self.switch
 		decide_executeGesture.unregister(self.decideCancelSpeech)
 		if version >= '2024.2':
 			speech.speech.pre_speech.unregister(self.pre_speech)
