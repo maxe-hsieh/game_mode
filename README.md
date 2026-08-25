@@ -17,8 +17,8 @@ When Game Mode is turned on, the NVDA reading principle changes as follows:
 
 Other changes related to any game or add-on are listed below:
 
-1. Fixed the bug that when World Voice uses SAPI5, the speech will always be interrupted when pressing any keys.
-2. Fixed a bug in the game 《俠行天下》 where pressing tab would say blank.
+1. Fixed a bug in the game 《俠行天下》 where pressing tab would say blank.
+2. Bloodwar: according to the target direction description, a stereophonic beep sound to determine the direction of the target more quickly, and beep the distance of the target is judged faster because of the height.
 
 ## Operation
 
